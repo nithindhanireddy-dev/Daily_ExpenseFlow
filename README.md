@@ -132,8 +132,15 @@ http://127.0.0.1:5000/
 
 **Nithin Dhanireddy**
 
-GitHub: [nithindhanireddy-dev](https://github.com/nithindhanireddy-dev)
 
+
+
+GitHub: [nithindhanireddy-dev](https://github.com/nithindhanireddy-dev)
+## 📸 Screenshots
+
+### Dashboard
+
+![ExpenseFlow Dashboard](screenshots/dashboard-new.png)
 ---
 
 *Daily ExpenseFlow – Track expenses. Manage budgets. Understand your money.*
