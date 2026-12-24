@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Recurring Expense | ExpenseFlow</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .logo {
+            width: 55px;
+            height: 55px;
+            background: #10b981;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 22px;
+        }
+
+        h2 {
+            color: #0f172a;
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 28px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            color: #334155;
+            font-weight: 600;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #f8fafc;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+            background: white;
+        }
+
+        .update-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 28px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .update-btn:hover {
+            background: #047857;
+            transform: translateY(-2px);
+        }
+
+        .cancel-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .cancel-link:hover {
+            color: #059669;
+        }
+
+        .icon {
+            color: #10b981;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">E</div>
+
+    <h2>Edit Recurring Expense</h2>
+
+    <p class="subtitle">
+        Update your recurring payment details.
+    </p>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>Category</label>
+
+        <select name="category_id" required>
+            {% for category in categories %}
+            <option value="{{ category.category_id }}"
+                {% if category.category_id == expense.category_id %}selected{% endif %}>
+                {{ category.category_name }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label>Amount (₹)</label>
+
+        <input type="number"
+               name="amount"
+               step="0.01"
+               min="0.01"
+               value="{{ expense.amount }}"
+               required>
+
+        <label>Description</label>
+
+        <input type="text"
+               name="description"
+               value="{{ expense.description or '' }}">
+
+        <label>Frequency</label>
+
+        <select name="frequency" required>
+            {% for frequency in ['Daily', 'Weekly', 'Monthly', 'Yearly'] %}
+            <option value="{{ frequency }}"
+                {% if frequency == expense.frequency %}selected{% endif %}>
+                {{ frequency }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label>Next Due Date</label>
+
+        <input type="date"
+               name="next_due_date"
+               value="{{ expense.next_due_date }}"
+               required>
+
+        <button type="submit" class="update-btn">
+            Update Expense
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('recurring_expenses') }}" class="cancel-link">
+        ← Back to Recurring Expenses
+    </a>
+
+</div>
+
+</body>
+</html>

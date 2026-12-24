@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 | ExpenseFlow</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #172033;
+        }
+        .container {
+            text-align: center;
+            padding: 40px 25px;
+            max-width: 500px;
+        }
+        .brand { color: #059669; font-size: 24px; font-weight: bold; }
+        h1 { font-size: 100px; margin: 25px 0 10px; color: #dc2626; }
+        h2 { margin-bottom: 12px; }
+        p { color: #64748b; line-height: 1.6; }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 13px 24px;
+            background: #059669;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        a:hover { background: #047857; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="brand">ExpenseFlow</div>
+        <h1>500</h1>
+        <h2>Something Went Wrong</h2>
+        <p>We're sorry! An unexpected error occurred. Please try again later.</p>
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </div>
+</body>
+</html>

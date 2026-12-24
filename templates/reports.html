@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Monthly Reports | ExpenseFlow</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            color: #172033;
+        }
+
+        header {
+            background: #101827;
+            color: white;
+            padding: 22px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #10b981;
+            padding: 10px 18px;
+            border-radius: 7px;
+        }
+
+        main {
+            padding: 35px 40px;
+        }
+
+        .filter {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+
+        select, button {
+            padding: 11px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-right: 10px;
+        }
+
+        button {
+            background: #10b981;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .card p {
+            color: #667085;
+        }
+
+        .amount {
+            font-size: 27px;
+            font-weight: bold;
+            color: #059669;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            min-width: 0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #eaf0f6;
+        }
+
+        @media(max-width: 800px) {
+            .summary, .charts {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            main {
+                padding: 20px;
+            }
+
+            header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>ExpenseFlow - Reports</h2>
+
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+</header>
+
+<main>
+
+    <h1>Monthly Financial Report</h1>
+
+    <p>Analyse your monthly spending and financial activity.</p>
+
+    <!-- Month and Year Filter -->
+
+    <form method="GET" action="{{ url_for('reports') }}" class="filter">
+
+        <label>Month:</label>
+
+        <select name="month">
+
+            {% for m in range(1, 13) %}
+
+            <option value="{{ m }}"
+                {% if m == selected_month %}selected{% endif %}>
+                {{ m }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <label>Year:</label>
+
+        <select name="year">
+
+            {% for y in range(selected_year - 3, selected_year + 1) %}
+
+            <option value="{{ y }}"
+                {% if y == selected_year %}selected{% endif %}>
+                {{ y }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">Generate Report</button>
+        <a href="{{ url_for('export_csv', month=selected_month, year=selected_year) }}">
+            Download CSV
+        </a>
+    </form>
+
+    <!-- Summary Cards -->
+
+    <div class="summary">
+
+        <div class="card">
+            <p>Total Expenses</p>
+
+            <div class="amount">
+                ₹{{ "%.2f"|format(summary.total_expenses) }}
+            </div>
+        </div>
+
+        <div class="card">
+            <p>Total Transactions</p>
+
+            <div class="amount">
+                {{ summary.total_transactions }}
+            </div>
+        </div>
+
+        <div class="card">
+            <p>Average Expense</p>
+
+            <div class="amount">
+                ₹{{ "%.2f"|format(summary.average_expense) }}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Report Charts -->
+
+    <h2>Spending Analysis</h2>
+
+    <div class="charts">
+
+        <div class="chart-card">
+            <h3>Category-wise Spending</h3>
+
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Payment Method Breakdown</h3>
+
+            <div class="chart-container">
+                <canvas id="paymentChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Transactions -->
+
+    <h2>Monthly Transactions</h2>
+
+    <table>
+
+        <tr>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Payment Method</th>
+            <th>Description</th>
+        </tr>
+
+        {% for transaction in transactions %}
+
+        <tr>
+            <td>{{ transaction.category_name }}</td>
+            <td>₹{{ transaction.amount }}</td>
+            <td>{{ transaction.expense_date }}</td>
+            <td>{{ transaction.payment_method or 'N/A' }}</td>
+            <td>{{ transaction.description or 'N/A' }}</td>
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="5">No transactions found for this month.</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</main>
+
+<!-- Chart Data -->
+
+<script id="category-data" type="application/json">
+    {{ category_report | tojson }}
+</script>
+
+<script id="payment-data" type="application/json">
+    {{ payment_report | tojson }}
+</script>
+
+<script>
+
+    const categoryData = JSON.parse(
+        document.getElementById("category-data").textContent
+    );
+
+    const paymentData = JSON.parse(
+        document.getElementById("payment-data").textContent
+    );
+
+    const colors = [
+        '#10b981',
+        '#3b82f6',
+        '#f59e0b',
+        '#ef4444',
+        '#8b5cf6',
+        '#ec4899',
+        '#14b8a6',
+        '#64748b'
+    ];
+
+    // Category Chart
+
+    if (categoryData.length > 0) {
+
+        new Chart(document.getElementById("categoryChart"), {
+
+            type: "doughnut",
+
+            data: {
+                labels: categoryData.map(item => item.category_name),
+
+                datasets: [{
+                    data: categoryData.map(item => Number(item.total)),
+                    backgroundColor: colors
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+
+        });
+
+    } else {
+
+        document.getElementById("categoryChart").parentElement.innerHTML =
+            '<p style="text-align:center;padding-top:100px;color:#667085;">No category data available.</p>';
+
+    }
+
+    // Payment Method Chart
+
+    if (paymentData.length > 0) {
+
+        new Chart(document.getElementById("paymentChart"), {
+
+            type: "pie",
+
+            data: {
+                labels: paymentData.map(item => item.payment_method),
+
+                datasets: [{
+                    data: paymentData.map(item => Number(item.total)),
+                    backgroundColor: colors
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+
+        });
+
+    } else {
+
+        document.getElementById("paymentChart").parentElement.innerHTML =
+            '<p style="text-align:center;padding-top:100px;color:#667085;">No payment data available.</p>';
+
+    }
+
+</script>
+
+</body>
+</html>

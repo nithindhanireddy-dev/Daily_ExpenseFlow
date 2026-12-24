@@ -1,0 +1,599 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | ExpenseFlow</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            color: #172033;
+        }
+
+        header {
+            background: #101827;
+            color: white;
+            padding: 22px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #10b981;
+            padding: 10px 18px;
+            border-radius: 7px;
+        }
+
+        main {
+            padding: 35px 40px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 400px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .card p {
+            color: #667085;
+        }
+
+        .amount {
+            font-size: 32px;
+            font-weight: bold;
+            color: #059669;
+        }
+
+        .add-btn {
+            display: inline-block;
+            margin: 25px 10px 25px 0;
+            padding: 12px 20px;
+            background: #10b981;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .add-btn:hover {
+            background: #059669;
+        }
+
+        /* Charts */
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+            margin: 25px 0 35px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            margin-top: 0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Budget Overview */
+
+        .budget-container {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin: 20px 0 35px;
+        }
+
+        .budget-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .budget-card h3 {
+            margin-top: 0;
+        }
+
+        .budget-progress {
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .budget-fill {
+            height: 100%;
+            border-radius: 10px;
+            background-color: #10b981;
+        }
+        .budget-success {
+    color: #059669;
+    font-weight: bold;
+}
+
+.budget-warning {
+    color: #d97706;
+    font-weight: bold;
+}
+
+.budget-danger {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+        .no-data {
+            text-align: center;
+            color: #667085;
+            padding-top: 100px;
+        }
+
+        /* Table */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #eaf0f6;
+        }
+
+        .edit-btn {
+            display: inline-block;
+            padding: 7px 14px;
+            background: #3b82f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .edit-btn:hover {
+            background: #2563eb;
+        }
+
+        .delete-btn {
+            display: inline-block;
+            padding: 7px 14px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        @media(max-width: 800px) {
+            .charts,
+            .budget-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            main {
+                padding: 20px;
+            }
+
+            header {
+                padding: 20px;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>ExpenseFlow</h2>
+
+    <a href="{{ url_for('logout') }}">Logout</a>
+</header>
+
+<main>
+
+    <!-- Welcome -->
+
+    <div class="welcome">
+        <h1>Welcome, {{ user_name }}!</h1>
+        <p>Here's your financial overview.</p>
+    </div>
+
+    <!-- Monthly Total -->
+
+    <div class="card">
+        <p>Total expenses this month</p>
+
+        <div class="amount">
+            ₹{{ "%.2f"|format(total_expenses) }}
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+
+    <a href="{{ url_for('add_expense') }}" class="add-btn">
+        + Add Expense
+    </a>
+
+    <a href="{{ url_for('set_budget') }}" class="add-btn">
+        + Set Monthly Budget
+    </a>
+    <a href="{{ url_for('recurring_expenses') }}" class="add-btn">
+        Recurring Expenses
+    </a>
+    <a href="{{ url_for('reports') }}" class="add-btn">
+        View Monthly Reports
+    </a>
+    <a href="{{ url_for('export_csv', month=selected_month, year=selected_year) }}">
+        Download CSV
+    </a>
+
+    <!-- Expense Analytics -->
+
+    <h2>Expense Analytics</h2>
+
+    <div class="charts">
+
+        <div class="chart-card">
+            <h3>Category-wise Spending</h3>
+
+            <div class="chart-container">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Expense Comparison</h3>
+
+            <div class="chart-container">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Monthly Budget Overview -->
+
+    <h2>Monthly Budget Overview</h2>
+
+    <div class="budget-container">
+
+        {% for budget in budgets %}
+
+        
+{% for budget in budgets %}
+
+<div class="budget-card">
+
+    <h3>{{ budget.category_name }}</h3>
+
+    <p>
+        Monthly Budget:
+        <strong>₹{{ "%.2f"|format(budget.monthly_limit) }}</strong>
+    </p>
+
+    <p>
+        Amount Spent:
+        <strong>₹{{ "%.2f"|format(budget.spent) }}</strong>
+    </p>
+
+    <p>
+        Remaining:
+        <strong>₹{{ "%.2f"|format(budget.remaining) }}</strong>
+    </p>
+
+    <div class="budget-progress">
+
+        <div class="budget-fill"
+             data-progress="{{ budget.progress }}">
+        </div>
+
+    </div>
+
+    {% if budget.spent >= budget.monthly_limit %}
+
+        <p class="budget-danger">
+            ⚠ Budget exceeded! You have crossed your monthly limit.
+        </p>
+
+    {% elif budget.progress >= 80 %}
+
+        <p class="budget-warning">
+            ⚠ Warning! You have used 80% or more of your budget.
+        </p>
+
+    {% else %}
+
+        <p class="budget-success">
+            ✓ Budget is under control.
+        </p>
+
+    {% endif %}
+
+</div>
+
+{% else %}
+
+<p>No budgets set for this month yet.</p>
+
+{% endfor %}
+
+            </p>
+
+            <div class="budget-progress">
+
+    <div class="budget-fill"
+         data-progress="{{ budget.progress }}">
+    </div>
+
+</div>
+
+            </div>
+
+            {% if budget.spent > budget.monthly_limit %}
+
+                <p style="color: #ef4444;">
+                    Budget exceeded!
+                </p>
+
+            {% else %}
+
+                <p style="color: #059669;">
+                    {{ budget.progress }}% used
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        {% else %}
+
+        <p>No budgets set for this month yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Recent Transactions -->
+
+    <h2>Recent Transactions</h2>
+
+    <table>
+
+        <tr>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Payment</th>
+            <th>Action</th>
+        </tr>
+
+        {% for expense in expenses %}
+
+        <tr>
+
+            <td>{{ expense.category_name }}</td>
+
+            <td>₹{{ expense.amount }}</td>
+
+            <td>{{ expense.expense_date }}</td>
+
+            <td>{{ expense.payment_method or 'N/A' }}</td>
+
+            <td>
+
+                <a
+                    href="{{ url_for('edit_expense', expense_id=expense.expense_id) }}"
+                    class="edit-btn">
+                    Edit
+                </a>
+
+                <form
+    method="POST"
+    action="{{ url_for('delete_expense', expense_id=expense.expense_id) }}"
+    style="display:inline;"
+    onsubmit="return confirm('Are you sure you want to delete this expense?');">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <button type="submit" class="delete-btn">
+        Delete
+    </button>
+
+</form>
+
+                </form>
+
+            </td>
+
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="5">No expenses recorded yet.</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</main>
+
+<!-- Chart Data -->
+
+<script id="category-data" type="application/json">
+    {{ category_expenses | tojson }}
+</script>
+
+<script>
+
+    const categoryData = JSON.parse(
+        document.getElementById("category-data").textContent
+    );
+
+    const labels = categoryData.map(
+        item => item.category_name
+    );
+
+    const amounts = categoryData.map(
+        item => Number(item.total)
+    );
+
+    const chartColors = [
+        '#10b981',
+        '#3b82f6',
+        '#f59e0b',
+        '#ef4444',
+        '#8b5cf6',
+        '#ec4899',
+        '#14b8a6',
+        '#64748b'
+    ];
+
+    if (categoryData.length === 0) {
+
+        document.querySelectorAll('.chart-container').forEach(container => {
+
+            container.innerHTML =
+                '<p class="no-data">No expense data available yet.</p>';
+
+        });
+
+    } else {
+
+        // Doughnut Chart
+
+        new Chart(document.getElementById('pieChart'), {
+
+            type: 'doughnut',
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    data: amounts,
+                    backgroundColor: chartColors,
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+
+        });
+
+
+        // Bar Chart
+
+        new Chart(document.getElementById('barChart'), {
+
+            type: 'bar',
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: 'Amount spent (₹)',
+                    data: amounts,
+                    backgroundColor: '#10b981',
+                    borderRadius: 6
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+
+        });
+
+    }
+
+    document.querySelectorAll(".budget-fill").forEach(bar => {
+
+        const progress = Number(bar.dataset.progress);
+
+        bar.style.width = progress + "%";
+
+    });
+</script>
+</body>
+</html>
