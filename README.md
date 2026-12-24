@@ -142,5 +142,15 @@ GitHub: [nithindhanireddy-dev](https://github.com/nithindhanireddy-dev)
 
 ![ExpenseFlow Dashboard](screenshots/dashboard-new.png)
 ---
+### Add Expense
+![Add Expense](screenshots/add_expense.png)
 
+### Monthly Budget
+![Monthly Budget](screenshots/monthly_budget.png)
+
+### Recurring Expenses
+![Recurring Expenses](screenshots/recurring_expense.png)
+
+### Monthly Reports
+![Monthly Reports](screenshots/monthly_reports.png)
 *Daily ExpenseFlow – Track expenses. Manage budgets. Understand your money.*
